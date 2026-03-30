@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Compas de Carrière - Explorateur de Compétences</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary: #0f172a;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #334155;
+            --text-light: #64748b;
+            --border-radius: 12px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Header & Navigation --- */
+        header {
+            background: var(--secondary);
+            color: white;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            background: white;
+            padding: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 9;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            padding: 1rem 1rem; 
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-light);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+            margin: 0 0.25rem;
+        }
+
+        .nav-btn:hover {
+            color: var(--primary);
+            background-color: #f1f5f9;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .nav-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* --- Main Layout --- */
+        main {
+            flex: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            width: 100%;
+        }
+
+        .activity-section {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .activity-section.active {
+            display: block;
+        }
+
+        .activity-section.print-target {
+            display: block !important;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            margin-bottom: 2rem;
+            border-left: 5px solid var(--primary);
+            padding-left: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            color: var(--secondary);
+        }
+
+        .section-header p {
+            color: var(--text-light);
+            margin-top: 0.5rem;
+        }
+
+        .btn-print {
+            background-color: white;
+            color: var(--text-main);
+            border: 2px solid #e2e8f0;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .btn-print:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background-color: #f8fafc;
+        }
+
+        /* --- Forms & Inputs --- */
+        .input-card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .full-width {
+                grid-column: span 2;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--secondary);
+        }
+
+        input, textarea, select {
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button.btn-primary {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+            margin-top: 1rem;
+        }
+
+        button.btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        /* --- Visualization Areas --- */
+
+        /* 1. Timeline */
+        .timeline-container {
+            position: relative;
+            padding-left: 2rem;
+            margin-top: 2rem;
+        }
+
+        .timeline-container::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #e2e8f0;
+            border-radius: 3px;
+        }
+
+        .timeline-item {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+            position: relative;
+            border-left: 4px solid var(--primary);
+            page-break-inside: avoid;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2.6rem;
+            top: 1.5rem;
+            width: 1.2rem;
+            height: 1.2rem;
+            background: var(--primary);
+            border: 3px solid white;
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px #e2e8f0;
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .timeline-role {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        .timeline-date {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+
+        .badge-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 0.5rem 0;
+        }
+
+        .badge {
+            background: #eff6ff;
+            color: var(--primary-dark);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .reflection-box {
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .reflection-box h4 {
+            color: #b45309;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* 2. Passions Grid */
+        .passions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .passion-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border-top: 4px solid var(--accent);
+            page-break-inside: avoid;
+        }
+
+        .passion-header {
+            background: #fff7ed;
+            padding: 1rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #9a3412;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .passion-body {
+            padding: 1.5rem;
+            flex: 1;
+        }
+
+        .passion-skill {
+            display: inline-block;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+
+        /* 3. Bridge Table */
+        .bridge-container {
+            margin-top: 2rem;
+            overflow-x: auto;
+        }
+
+        .bridge-row {
+            background: var(--card-bg);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            overflow: hidden;
+            page-break-inside: avoid;
+        }
+
+        @media (max-width: 768px) {
+            .bridge-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .bridge-req {
+            background: #f1f5f9;
+            padding: 1.5rem;
+            border-right: 1px solid #e2e8f0;
+        }
+
+        .bridge-match {
+            padding: 1.5rem;
+            background: white;
+        }
+
+        .bridge-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-light);
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .bridge-value {
+            font-weight: 600;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+
+        /* --- 2. Soft Skills Styles --- */
+        .skills-input-area {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+            margin-bottom: 2rem;
+        }
+        
+        @media(max-width: 600px) {
+            .skills-input-area {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        .predefined-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .skill-chip {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            color: var(--text-main);
+            user-select: none;
+        }
+
+        .skill-chip:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .skill-chip.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .my-skills-cloud {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            border: 2px dashed #cbd5e1;
+            min-height: 150px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .skill-tag {
+            background: var(--success);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .skill-tag .remove-skill {
+            cursor: pointer;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        .skill-tag .remove-skill:hover {
+            background: rgba(255,255,255,0.4);
+        }
+
+        /* --- Toast & Utils --- */
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        .toast {
+            background: var(--secondary);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-top: 10px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            animation: slideIn 0.3s ease-out forwards;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin-top: 1rem;
+            text-decoration: underline;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-light);
+            font-style: italic;
+            background: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            border-radius: var(--border-radius);
+        }
+
+        /* --- IMPRESSION CSS --- */
+        @media print {
+            @page {
+                margin: 2cm;
+            }
+
+            body {
+                background: white;
+                color: black;
+                display: block;
+            }
+
+            nav, .input-card, .delete-btn, .btn-primary, .btn-reset, .btn-print, #toast-container, .predefined-skills, .skills-input-area button {
+                display: none !important;
+            }
+
+            header {
+                background: white;
+                color: black;
+                box-shadow: none;
+                border-bottom: 2px solid #000;
+                padding-bottom: 1rem;
+                margin-bottom: 2rem;
+            }
+            
+            header h1 { color: black; }
+            header .subtitle { color: #555; }
+
+            main {
+                padding: 0;
+                max-width: 100%;
+                margin: 0;
+            }
+
+            .activity-section {
+                display: none !important;
+            }
+            .activity-section.print-target {
+                display: block !important;
+            }
+
+            .section-header {
+                border-left: none;
+                padding-left: 0;
+                border-bottom: 1px solid #ccc;
+                margin-bottom: 1.5rem;
+                padding-bottom: 0.5rem;
+            }
+
+            .timeline-container::before {
+                background: #ccc;
+            }
+
+            .timeline-item, .passion-card, .bridge-row {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                break-inside: avoid;
+                margin-bottom: 1.5rem;
+            }
+
+            .timeline-item::before {
+                border-color: white;
+                box-shadow: none;
+            }
+
+            .badge {
+                border: 1px solid #ccc;
+                background: white;
+                color: black;
+            }
+
+            .reflection-box, .bridge-req, .passion-header {
+                background: #f9f9f9;
+                border-color: #ccc;
+                color: black;
+            }
+
+            .reflection-box h4, .bridge-label, .passion-header {
+                color: black;
+            }
+
+            /* Print styles for Soft Skills */
+            .my-skills-cloud {
+                border: 1px solid #000;
+                justify-content: center;
+            }
+            .skill-tag {
+                background: #e2e8f0;
+                color: black;
+                border: 1px solid #000;
+            }
+            .remove-skill { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Le Compas de Carrière</h1>
+    <div class="subtitle">Transformez vos expériences et passions en atouts professionnels</div>
+</header>
+
+<nav>
+    <!-- ORDRE MODIFIÉ : Soft Skills est maintenant le point 2 -->
+    <button class="nav-btn active" onclick="switchTab('tab1')">1. Ligne de Vie</button>
+    <button class="nav-btn" onclick="switchTab('tab4')">2. Soft Skills</button>
+    <button class="nav-btn" onclick="switchTab('tab2')">3. Passions</button>
+    <button class="nav-btn" onclick="switchTab('tab3')">4. Pont</button>
+</nav>
+
+<main>
+    <!-- ACTIVITÉ 1 : LIGNE DE VIE -->
+    <section id="tab1" class="activity-section active">
+        <div class="section-header">
+            <div>
+                <h2>La Ligne de Vie Professionnelle</h2>
+                <p>Tracez votre historique pour faire émerger les compétences invisibles acquises au fil du temps.</p>
+            </div>
+            <button class="btn-print" onclick="printSection('tab1')">🖨️ Imprimer / PDF</button>
+        </div>
+
+        <div class="input-card">
+            <h3>Ajouter une expérience</h3>
+            <form id="experienceForm" onsubmit="addExperience(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="jobTitle">Intitulé du poste</label>
+                        <input type="text" id="jobTitle" required placeholder="Ex: Chef de Projet Marketing">
+                    </div>
+                    <div class="form-group">
+                        <label for="jobDate">Période</label>
+                        <input type="text" id="jobDate" required placeholder="Ex: 2018 - 2021">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="jobMissions">Missions réalisées</label>
+                        <textarea id="jobMissions" required placeholder="Décrivez vos tâches principales..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="jobTools">Outils utilisés</label>
+                        <input type="text" id="jobTools" placeholder="Ex: Excel, Photoshop, Gestion d'équipe...">
+                    </div>
+                    <div class="form-group">
+                        <label for="jobProblems">Problèmes résolus</label>
+                        <input type="text" id="jobProblems" placeholder="Ex: Réduction des coûts, conflit équipe...">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="jobSuccess">Réussites clés</label>
+                        <input type="text" id="jobSuccess" placeholder="Ex: Augmentation du CA de 20%...">
+                    </div>
+                    <div class="form-group full-width" style="background: #f0f9ff; padding: 1rem; border-radius: 8px; border: 1px solid #bae6fd;">
+                        <label for="jobReflection" style="color: #0369a1;">👉 Qu'est-ce que cela dit de mes compétences ?</label>
+                        <textarea id="jobReflection" style="min-height: 80px; background: white;" placeholder="Analysez : cela montre que je sais organiser, négocier, créer..."></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Ajouter à la timeline</button>
+            </form>
+        </div>
+
+        <div id="timelineContainer" class="timeline-container">
+            <div class="empty-state">Aucune expérience ajoutée pour le moment.</div>
+        </div>
+    </section>
+
+    <!-- ACTIVITÉ 4 (DEVIENNE POINT 2) : SOFT SKILLS -->
+    <section id="tab4" class="activity-section">
+        <div class="section-header">
+            <div>
+                <h2>Synthèse des Soft Skills</h2>
+                <p>Sélectionnez ou ajoutez vos compétences transversales (savoir-être) pour compléter votre profil.</p>
+            </div>
+            <button class="btn-print" onclick="printSection('tab4')">🖨️ Imprimer / PDF</button>
+        </div>
+
+        <div class="input-card">
+            <h3>Ajouter une compétence personnalisée</h3>
+            <form id="skillForm" onsubmit="addCustomSkill(event)">
+                <div class="skills-input-area">
+                    <div class="form-group" style="flex:1;">
+                        <label for="customSkillName">Nom de la compétence</label>
+                        <input type="text" id="customSkillName" placeholder="Ex: Esprit critique, Négociation..." required>
+                    </div>
+                    <button type="submit" class="btn-primary" style="margin-top:0; height: 48px;">Ajouter</button>
+                </div>
+            </form>
+
+            <h3>Sélectionner parmi les compétences courantes</h3>
+            <p style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 1rem;">Cliquez sur les badges pour les ajouter ou les retirer.</p>
+            <div class="predefined-skills" id="predefinedContainer">
+                <!-- Généré par JS -->
+            </div>
+        </div>
+
+        <div class="section-header" style="border:none; padding-left:0; margin-bottom: 1rem;">
+            <h3>Mes compétences identifiées</h3>
+        </div>
+        
+        <div id="skillsCloud" class="my-skills-cloud">
+            <div style="width:100%; text-align:center; color: var(--text-light);">Aucune compétence sélectionnée.</div>
+        </div>
+    </section>
+
+    <!-- ACTIVITÉ 2 (DEVIENNE POINT 3) : CERCLE DES PASSIONS -->
+    <section id="tab2" class="activity-section">
+        <div class="section-header">
+            <div>
+                <h2>Le Cercle des Passions</h2>
+                <p>Vos hobbies révèlent souvent des compétences authentiques, parfois plus fortes que celles du travail.</p>
+            </div>
+            <button class="btn-print" onclick="printSection('tab2')">🖨️ Imprimer / PDF</button>
+        </div>
+
+        <div class="input-card">
+            <h3>Ajouter une passion</h3>
+            <form id="passionForm" onsubmit="addPassion(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="passionName">Activité / Hobby</label>
+                        <input type="text" id="passionName" required placeholder="Ex: Jardinage, Photographie, J vidéo...">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="passionDesc">Ce que vous faites concrètement</label>
+                        <textarea id="passionDesc" required placeholder="Décrivez l'action..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="passionSkills">Compétences identifiées</label>
+                        <input type="text" id="passionSkills" required placeholder="Ex: Patience, stratégie, réactivité...">
+                    </div>
+                    <div class="form-group">
+                        <label for="passionSelf">Ce que cela dit de vous</label>
+                        <input type="text" id="passionSelf" required placeholder="Ex: Je suis quelqu'un de minutieux...">
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Ajouter au cercle</button>
+            </form>
+        </div>
+
+        <div id="passionsContainer" class="passions-grid">
+            <div class="empty-state" style="grid-column: 1/-1;">Aucune passion ajoutée pour le moment.</div>
+        </div>
+    </section>
+
+    <!-- ACTIVITÉ 3 (DEVIENNE POINT 4) : PONT DE COMPÉTENCES -->
+    <section id="tab3" class="activity-section">
+        <div class="section-header">
+            <div>
+                <h2>Le Pont de Compétences</h2>
+                <p>Faites le lien entre votre passif (expériences/passions) et votre futur métier.</p>
+            </div>
+            <button class="btn-print" onclick="printSection('tab3')">🖨️ Imprimer / PDF</button>
+        </div>
+
+        <div class="input-card">
+            <h3>Construire un pont vers un nouveau métier</h3>
+            <form id="bridgeForm" onsubmit="addBridge(event)">
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="targetJob">Métier visé</label>
+                        <input type="text" id="targetJob" placeholder="Ex: Chef de projet Web" style="font-weight: bold; color: var(--primary);">
+                    </div>
+                    <div class="form-group" style="background: #f1f5f9; padding: 1rem; border-radius: 8px;">
+                        <label for="reqSkill">Compétence requise (Offres d'emploi)</label>
+                        <input type="text" id="reqSkill" required placeholder="Ex: Gestion de budget">
+                    </div>
+                    <div class="form-group" style="background: #f0fdf4; padding: 1rem; border-radius: 8px;">
+                        <label for="myExp">Ai-je déjà fait cela ? (Contexte)</label>
+                        <input type="text" id="myExp" required placeholder="Ex: Lors de mon association de loi 1901...">
+                    </div>
+                    <div class="form-group full-width" style="background: #fff7ed; padding: 1rem; border-radius: 8px; border: 1px solid #fed7aa;">
+                        <label for="myProof">Comment puis-je le prouver ?</label>
+                        <textarea id="myProof" style="background: white;" required placeholder="Ex: J'ai géré le budget de 5k€ pour l'événement annuel sans dépassement..."></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Créer le lien</button>
+            </form>
+        </div>
+
+        <div id="bridgeContainer" class="bridge-container">
+            <div class="empty-state">Aucun lien créé. Commencez par définir votre métier cible.</div>
+        </div>
+    </section>
+</main>
+
+<div id="toast-container"></div>
+
+<script>
+    // --- State Management ---
+    let appData = {
+        experiences: [],
+        passions: [],
+        bridges: [],
+        softSkills: [] 
+    };
+
+    const predefinedSkillsList = [
+        'Communication', 'Adaptabilité', 'Gestion du temps', 'Empathie', 
+        'Résolution de problèmes', 'Leadership', 'Esprit d\'équipe', 
+        'Créativité', 'Organisation', 'Rigueur', 'Curiosité', 
+        'Gestion du stress', 'Autonomie', 'Négociation', 'Prise de décision'
+    ];
+
+    // --- Initialization ---
+    document.addEventListener('DOMContentLoaded', () => {
+        loadData();
+        renderAll();
+        renderPredefinedSkills();
+    });
+
+    function loadData() {
+        const saved = localStorage.getItem('compassCareerData');
+        if (saved) {
+            appData = JSON.parse(saved);
+            if (!appData.softSkills) appData.softSkills = [];
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem('compassCareerData', JSON.stringify(appData));
+    }
+
+    // --- Navigation ---
+    function switchTab(tabId) {
+        document.querySelectorAll('.activity-section').forEach(sec => sec.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+        
+        document.getElementById(tabId).classList.add('active');
+        
+        // ORDRE MODIFIÉ ICI POUR REFLETER LE NOUVEL ORDRE DES ONGLETS
+        const tabs = ['tab1', 'tab4', 'tab2', 'tab3'];
+        const index = tabs.indexOf(tabId);
+        if(index !== -1) {
+            document.querySelectorAll('.nav-btn')[index].classList.add('active');
+        }
+    }
+
+    // --- Logic: Experiences (Timeline) ---
+    function addExperience(e) {
+        e.preventDefault();
+        const exp = {
+            id: Date.now(),
+            title: document.getElementById('jobTitle').value,
+            date: document.getElementById('jobDate').value,
+            missions: document.getElementById('jobMissions').value,
+            tools: document.getElementById('jobTools').value,
+            problems: document.getElementById('jobProblems').value,
+            success: document.getElementById('jobSuccess').value,
+            reflection: document.getElementById('jobReflection').value
+        };
+        appData.experiences.unshift(exp);
+        saveData();
+        renderExperiences();
+        e.target.reset();
+        showToast("Expérience ajoutée");
+    }
+
+    function deleteExperience(id) {
+        if(confirm("Supprimer cette expérience ?")) {
+            appData.experiences = appData.experiences.filter(e => e.id !== id);
+            saveData();
+            renderExperiences();
+        }
+    }
+
+    function renderExperiences() {
+        const container = document.getElementById('timelineContainer');
+        container.innerHTML = '';
+        if (appData.experiences.length === 0) {
+            container.innerHTML = '<div class="empty-state">Aucune expérience ajoutée pour le moment.</div>';
+            return;
+        }
+        appData.experiences.forEach(exp => {
+            const toolsBadges = exp.tools ? exp.tools.split(',').map(t => `<span class="badge">${t.trim()}</span>`).join('') : '';
+            const html = `
+                <article class="timeline-item">
+                    <div class="timeline-header">
+                        <div class="timeline-role">${exp.title}</div>
+                        <div class="timeline-date">${exp.date}</div>
+                    </div>
+                    <div><strong>Missions :</strong> ${exp.missions}</div>
+                    <div style="margin-top:0.5rem;"><strong>Problèmes résolus :</strong> ${exp.problems || '-'}</div>
+                    <div style="margin-top:0.5rem;"><strong>Réussites :</strong> ${exp.success || '-'}</div>
+                    <div class="badge-grid">${toolsBadges}</div>
+                    <div class="reflection-box">
+                        <h4>💡 Compétences invisibles identifiées</h4>
+                        <p>${exp.reflection}</p>
+                    </div>
+                    <button class="delete-btn" onclick="deleteExperience(${exp.id})">Supprimer</button>
+                </article>
+            `;
+            container.innerHTML += html;
+        });
+    }
+
+    // --- Logic: Passions (Grid) ---
+    function addPassion(e) {
+        e.preventDefault();
+        const passion = {
+            id: Date.now(),
+            name: document.getElementById('passionName').value,
+            desc: document.getElementById('passionDesc').value,
+            skills: document.getElementById('passionSkills').value,
+            self: document.getElementById('passionSelf').value
+        };
+        appData.passions.push(passion);
+        saveData();
+        renderPassions();
+        e.target.reset();
+        showToast("Passion ajoutée");
+    }
+
+    function deletePassion(id) {
+        if(confirm("Supprimer cette passion ?")) {
+            appData.passions = appData.passions.filter(p => p.id !== id);
+            saveData();
+            renderPassions();
+        }
+    }
+
+    function renderPassions() {
+        const container = document.getElementById('passionsContainer');
+        container.innerHTML = '';
+        if (appData.passions.length === 0) {
+            container.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;">Aucune passion ajoutée pour le moment.</div>';
+            return;
+        }
+        appData.passions.forEach(p => {
+            const html = `
+                <article class="passion-card">
+                    <div class="passion-header"><span>🔥</span> ${p.name}</div>
+                    <div class="passion-body">
+                        <div style="margin-bottom:1rem; font-size:0.9rem; color: #475569;">"${p.desc}"</div>
+                        <div class="passion-skill">🛠 Compétences : ${p.skills}</div>
+                        <div style="margin-top:0.5rem; font-size:0.9rem; font-style:italic; color: #64748b;">🪞 Cela montre que : ${p.self}</div>
+                        <button class="delete-btn" onclick="deletePassion(${p.id})">Supprimer</button>
+                    </div>
+                </article>
+            `;
+            container.innerHTML += html;
+        });
+    }
+
+    // --- Logic: Bridges (Comparison) ---
+    function addBridge(e) {
+        e.preventDefault();
+        const bridge = {
+            id: Date.now(),
+            targetJob: document.getElementById('targetJob').value,
+            reqSkill: document.getElementById('reqSkill').value,
+            myExp: document.getElementById('myExp').value,
+            myProof: document.getElementById('myProof').value
+        };
+        appData.bridges.unshift(bridge);
+        saveData();
+        renderBridges();
+        document.getElementById('reqSkill').value = '';
+        document.getElementById('myExp').value = '';
+        document.getElementById('myProof').value = '';
+        showToast("Lien de compétence créé");
+    }
+
+    function deleteBridge(id) {
+        if(confirm("Supprimer ce lien ?")) {
+            appData.bridges = appData.bridges.filter(b => b.id !== id);
+            saveData();
+            renderBridges();
+        }
+    }
+
+    function renderBridges() {
+        const container = document.getElementById('bridgeContainer');
+        container.innerHTML = '';
+        if (appData.bridges.length === 0) {
+            container.innerHTML = '<div class="empty-state">Aucun lien créé. Commencez par définir votre métier cible.</div>';
+            return;
+        }
+        appData.bridges.forEach(b => {
+            const html = `
+                <article class="bridge-row">
+                    <div class="bridge-req">
+                        <span class="bridge-label">Cible : ${b.targetJob}</span>
+                        <div style="font-size: 1.1rem; font-weight: bold; color: var(--secondary); margin-bottom: 0.5rem;">${b.reqSkill}</div>
+                        <span class="bridge-label">Attendue par le recruteur</span>
+                    </div>
+                    <div class="bridge-match">
+                        <span class="bridge-label">Ma preuve (Transfert de compétence)</span>
+                        <div class="bridge-value">Contexte : ${b.myExp}</div>
+                        <div style="font-size:0.95rem; color: var(--text-main);">${b.myProof}</div>
+                        <button class="delete-btn" onclick="deleteBridge(${b.id})">Supprimer</button>
+                    </div>
+                </article>
+            `;
+            container.innerHTML += html;
+        });
+    }
+
+    // --- Logic: Soft Skills ---
+    function renderPredefinedSkills() {
+        const container = document.getElementById('predefinedContainer');
+        container.innerHTML = '';
+        predefinedSkillsList.forEach(skill => {
+            const isSelected = appData.softSkills.includes(skill);
+            const html = `
+                <div class="skill-chip ${isSelected ? 'selected' : ''}" 
+                     onclick="togglePredefinedSkill('${skill}')">
+                    ${skill}
+                </div>
+            `;
+            container.innerHTML += html;
+        });
+    }
+
+    function togglePredefinedSkill(skill) {
+        if (appData.softSkills.includes(skill)) {
+            appData.softSkills = appData.softSkills.filter(s => s !== skill);
+        } else {
+            appData.softSkills.push(skill);
+        }
+        saveData();
+        renderPredefinedSkills();
+        renderSoftSkills();
+    }
+
+    function addCustomSkill(e) {
+        e.preventDefault();
+        const input = document.getElementById('customSkillName');
+        const skillName = input.value.trim();
+        
+        if (skillName && !appData.softSkills.includes(skillName)) {
+            appData.softSkills.push(skillName);
+            saveData();
+            renderPredefinedSkills();
+            renderSoftSkills();
+            input.value = '';
+            showToast("Compétence ajoutée");
+        } else if (appData.softSkills.includes(skillName)) {
+            showToast("Compétence déjà présente");
+        }
+    }
+
+    function removeSkill(skill) {
+        appData.softSkills = appData.softSkills.filter(s => s !== skill);
+        saveData();
+        renderPredefinedSkills();
+        renderSoftSkills();
+    }
+
+    function renderSoftSkills() {
+        const container = document.getElementById('skillsCloud');
+        container.innerHTML = '';
+        
+        if (appData.softSkills.length === 0) {
+            container.innerHTML = '<div style="width:100%; text-align:center; color: var(--text-light);">Aucune compétence sélectionnée.</div>';
+            return;
+        }
+
+        appData.softSkills.forEach(skill => {
+            const html = `
+                <div class="skill-tag">
+                    ${skill}
+                    <span class="remove-skill" onclick="removeSkill('${skill}')">×</span>
+                </div>
+            `;
+            container.innerHTML += html;
+        });
+    }
+
+    function renderAll() {
+        renderExperiences();
+        renderPassions();
+        renderBridges();
+        renderSoftSkills();
+    }
+
+    // --- Utilities ---
+    function showToast(message) {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = `<span>✓</span> ${message}`;
+        container.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.style.animation = 'slideIn 0.3s ease-in reverse forwards';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    function printSection(sectionId) {
+        document.querySelectorAll('.activity-section').forEach(sec => sec.classList.remove('print-target'));
+        const targetSection = document.getElementById(sectionId);
+        if (targetSection) targetSection.classList.add('print-target');
+        window.print();
+        const cleanup = () => {
+            if (targetSection) targetSection.classList.remove('print-target');
+            window.removeEventListener('afterprint', cleanup);
+        };
+        window.addEventListener('afterprint', cleanup);
+        setTimeout(cleanup, 1000);
+    }
+</script>
+
+</body>
+</html>
